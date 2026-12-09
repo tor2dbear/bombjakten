@@ -1,0 +1,8 @@
+# The served bundle is ./dist, which contains only build output, so there is
+# nothing to strip yet. Kept so the file exists the day assets.directory moves to
+# the repo root; then at least these stay unserved (the fleet check asks for the
+# first three):
+.shared
+AGENTS.md
+CLAUDE.md
+CHANGELOG.md
