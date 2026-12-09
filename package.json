@@ -13,6 +13,7 @@
     "versions:upload": "npm run build && wrangler versions upload"
   },
   "devDependencies": {
+    "@fontsource/patrick-hand": "^5.3.1",
     "jsdom": "^26.0.0",
     "typescript": "^5.9.0",
     "vite": "^7.1.0",

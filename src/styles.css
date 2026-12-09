@@ -1,113 +1,122 @@
-/* Theme-aware, no external assets — same approach as the workshop front page.
-   Light is the base; dark only redefines tokens. */
-
+/* Layout: one A4 sheet on the family kitchen table. The whole game lives on the sheet, placed where the child drew it. */
 :root {
-  --accent: #d8604c;
-  --bg: #fbfaf8;
-  --fg: #16150f;
-  --muted: #6b6960;
-  --rule: #e3e0d8;
-  --radius: 14px;
-  color-scheme: light dark;
+  color-scheme: light;
+  --table: #a9713a;
+  --paper: #f5eebf;
+  --ink: #2c2a26;
+  --pencil: #7f7a68;
+  --green: #5cae97;
+  --brown: #6e4a22;
+  --red: #d8604c;
+  --spark: #ef8a1c;
+  --hand: "Patrick Hand", "Comic Sans MS", "Segoe Print", cursive;
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #12110e;
-    --fg: #f2f0ea;
-    --muted: #9b978c;
-    --rule: #2a2823;
-  }
-}
-
-* {
-  box-sizing: border-box;
-}
-
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font: 400 clamp(1rem, 0.95rem + 0.25vw, 1.125rem) / 1.6 ui-sans-serif, system-ui,
-    -apple-system, "Segoe UI", Inter, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-.wrap {
-  max-width: 62rem;
-  margin: 0 auto;
-  padding: clamp(2rem, 6vw, 5rem) clamp(1.25rem, 4vw, 2.5rem);
-}
-
-.masthead {
-  padding-bottom: 2rem;
-  border-bottom: 1px solid var(--rule);
-}
-
-.eyebrow {
-  margin: 0 0 0.75rem;
-  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
-  font-size: 0.8125rem;
-  letter-spacing: 0.06em;
-  color: var(--accent);
-}
-
-h1 {
-  margin: 0 0 0.75rem;
-  font-size: clamp(2rem, 1.5rem + 2.5vw, 3.25rem);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-}
-
-.lede {
-  margin: 0;
-  max-width: 46ch;
-  color: var(--muted);
-}
-
-#app {
-  padding: 2.5rem 0;
-  min-height: 8rem;
-}
-
-.placeholder {
-  margin: 0;
-  padding: 1.25rem 1.5rem;
-  border: 1px dashed var(--rule);
-  border-left: 3px solid var(--accent);
-  border-radius: var(--radius);
-  color: var(--muted);
-  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
-  font-size: 0.9375rem;
-}
-
-.footer {
-  padding-top: 1.75rem;
-  border-top: 1px solid var(--rule);
+  box-sizing: border-box;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.5rem;
-  align-items: baseline;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+  padding-top: max(12px, env(safe-area-inset-top, 0px));
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  color: var(--ink);
+  font-family: var(--hand);
+  background: var(--table) url("./table.jpg") center / cover no-repeat;
 }
+#fit { position: relative; flex: 1; min-height: 0; width: 100%; }
+#stage {
+  position: absolute;
+  width: 1280px;
+  height: 916px;
+  transform-origin: 0 0;
+  background: var(--paper);
+  box-shadow: 0 6px 22px rgba(30, 18, 8, .45);
+}
+canvas { display: block; width: 1280px; height: 916px; }
 
-.footer nav {
+.hit {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.hit:disabled { cursor: default; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--spark); outline-offset: 2px; }
+
+.note {
+  position: absolute;
+  left: 350px;
+  top: 92px;
+  width: 590px;
+  box-sizing: border-box;
   display: flex;
-  gap: 1.25rem;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 34px 28px;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  font-size: 27px;
+  line-height: 1.2;
+}
+.note h1, .note h2 { margin: 0; font-weight: 400; text-wrap: balance; }
+.note h1 { font-size: 66px; line-height: 1; letter-spacing: .02em; }
+.note h2 { font-size: 52px; line-height: 1.05; }
+.note p { margin: 0; }
+.note label { display: flex; flex-direction: column; gap: 2px; }
+#name {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 2px 10px;
+  border: 0;
+  border-bottom: 3px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font: 42px var(--hand);
+  text-transform: uppercase;
+}
+#name.miss { border-bottom-color: var(--red); }
+#hint { min-height: 1.2em; color: var(--red); font-size: 23px; }
+.row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.big {
+  padding: 6px 30px;
+  color: var(--paper);
+  background: var(--ink);
+  border: 0;
+  border-radius: 225px 22px 255px 22px / 22px 255px 22px 225px;
+  font: 36px var(--hand);
+  cursor: pointer;
+}
+.big.quiet { color: var(--ink); background: transparent; box-shadow: inset 0 0 0 3px var(--ink); }
+#sound {
+  position: absolute;
+  right: 18px;
+  top: 12px;
+  padding: 2px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--pencil);
+  font: 24px var(--hand);
+  cursor: pointer;
 }
 
-a {
-  color: inherit;
-  text-decoration-color: var(--rule);
-  text-underline-offset: 0.2em;
+#pad { display: none; gap: 10px; justify-content: space-between; touch-action: none; }
+#pad button {
+  flex: 1;
+  height: 62px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  font: 28px var(--hand);
+  user-select: none;
+  -webkit-user-select: none;
 }
-
-a:hover {
-  text-decoration-color: var(--accent);
-}
-
-.colophon {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
+#turn { display: none; margin: 0; color: var(--paper); font-size: 20px; text-align: center; }
+@media (pointer: coarse) { #pad { display: flex; } }
+@media (pointer: coarse) and (orientation: portrait) { #turn { display: block; } }

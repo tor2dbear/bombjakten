@@ -9,11 +9,18 @@ A pencil-drawn game: catch twenty bombs and three barrels before the fuse runs o
 
 ## Principles
 
-- (What every change to Bombjakten must respect. Write them down as they are decided.)
+- **It is Pia's drawing.** Positions, strokes and the mirrored digits are traced from the
+  drawing on purpose. Don't "fix" them.
+- **No third-party requests.** The font (Patrick Hand, OFL) is bundled through
+  `@fontsource/patrick-hand`; nothing is fetched from another origin, and nothing is sent anywhere.
+  Names and the chosen guy stay in `localStorage` (`bombjakten-2`).
+- **Plain JavaScript for the game.** `src/game.js` is the game as it was written, outside the
+  TypeScript check; new modules may be TypeScript.
 
 ## Tests
 
-`npm test` (Vitest). The merge gate (`.github/workflows/pr-checks.yml`) runs `./scripts/check` —
+`npm test` (Vitest). `src/game.test.ts` boots the real game in jsdom — with a no-op canvas and the
+few browser APIs jsdom lacks stubbed — and drives the menu as a player does. The merge gate (`.github/workflows/pr-checks.yml`) runs `./scripts/check` —
 the roadmap pucks, the tests and the build — and the shared fleet checks.
 
 ## Releases
@@ -29,4 +36,6 @@ and create the GitHub release by hand.
 
 ## Local deviations
 
-None. Name a shared rule here, with the reason, the day Bombjakten does it differently.
+- **The game speaks Swedish** (`.shared/rules/language.md` says interface strings in English): it
+  is a family game made with a Swedish child, and the words are part of the drawing. Its strings
+  stay where they are in `src/game.js` and `index.html` until a second language is wanted.
