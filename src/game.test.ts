@@ -1,16 +1,31 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// jsdom has no canvas, ResizeObserver, matchMedia or animation frames. The stubs below are
-// just enough for the game to boot, so the tests can drive the menu the way a player does.
+const html = readFileSync(resolve(__dirname, "../index.html"), "utf8");
+const markup = html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
+
+// jsdom has no canvas, ResizeObserver or matchMedia. The stubs are just enough for the game to
+// boot; animation frames are captured instead of run, so a test can step the game loop itself.
+let nextFrame: FrameRequestCallback | null = null;
 function stubBrowser(): void {
   const noop = (): unknown => ctx;
   const ctx: unknown = new Proxy(noop, { get: () => noop, set: () => true });
   HTMLCanvasElement.prototype.getContext = (() => ctx) as never;
   globalThis.ResizeObserver = class { observe(): void {} unobserve(): void {} disconnect(): void {} } as never;
   window.matchMedia = (() => ({ matches: false })) as never;
-  window.requestAnimationFrame = (() => 0) as never;
+  window.requestAnimationFrame = ((cb: FrameRequestCallback) => { nextFrame = cb; return 0; }) as never;
+}
+
+/** Steps the game loop: `seconds` of play at 50 ms a frame, the longest step the game takes. */
+function play(seconds: number): void {
+  let now = 1000;
+  for (let i = 0; i < seconds * 20; i++) {
+    const cb = nextFrame;
+    if (!cb) throw new Error("the game stopped asking for frames");
+    nextFrame = null;
+    cb((now += 50));
+  }
 }
 
 const $ = <T extends Element>(sel: string): T => {
@@ -19,10 +34,19 @@ const $ = <T extends Element>(sel: string): T => {
   return el;
 };
 
-beforeAll(async () => {
-  const html = readFileSync(resolve(__dirname, "../index.html"), "utf8");
-  document.body.innerHTML = html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
+function startAs(name: string): void {
+  const input = $<HTMLInputElement>("#name");
+  input.value = name;
+  input.dispatchEvent(new Event("input"));
+  $<HTMLFormElement>("#menu").requestSubmit();
+}
+
+// A fresh game for every test: a clean page, no saved names, the module evaluated again.
+beforeEach(async () => {
+  localStorage.clear();
+  document.body.innerHTML = markup;
   stubBrowser();
+  vi.resetModules();
   // @ts-expect-error -- plain JavaScript without types, imported for its side effect.
   await import("./game.js");
 });
@@ -37,10 +61,7 @@ describe("Bombjakten", () => {
   });
 
   it("asks for a name before it starts", () => {
-    const name = $<HTMLInputElement>("#name");
-    name.value = "  ";
-    name.dispatchEvent(new Event("input"));
-    $<HTMLFormElement>("#menu").requestSubmit();
+    startAs("  ");
     expect($<HTMLFormElement>("#menu").hidden).toBe(false);
     expect($("#hint").textContent).toBe("Skriv ditt namn först.");
   });
@@ -52,12 +73,20 @@ describe("Bombjakten", () => {
   });
 
   it("starts the game with a name and saves it", () => {
-    const name = $<HTMLInputElement>("#name");
-    name.value = "ada";
-    name.dispatchEvent(new Event("input"));
-    $<HTMLFormElement>("#menu").requestSubmit();
+    startAs("ada");
     expect($<HTMLFormElement>("#menu").hidden).toBe(true);
     expect($("#hint").textContent).toBe("");
     expect(JSON.parse(localStorage.getItem("bombjakten-2") ?? "{}").names[0]).toBe("ADA");
+  });
+
+  it("plays a whole round to the end screen", () => {
+    startAs("ada");
+    play(5);
+    expect($<HTMLElement>("#end").hidden).toBe(true);
+    // A round is 60 seconds; standing still never wins it, so the clock runs out.
+    play(60);
+    expect($<HTMLElement>("#end").hidden).toBe(false);
+    expect($("#endTitle").textContent).toBe("PANG! Tiden tog slut.");
+    expect($("#endText").textContent).toMatch(/^ADA samlade \d+ av 20 bomber/);
   });
 });

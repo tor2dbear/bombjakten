@@ -35,7 +35,7 @@ src/main.ts       entry: the self-hosted font, the styles, the game
 src/game.js       the game, plain JavaScript (canvas drawing, physics, sound)
 src/styles.css    the sheet on the table
 src/table.jpg     the kitchen table
-src/game.test.ts  boots the game in jsdom and plays the menu
+src/game.test.ts  boots the game in jsdom, plays the menu and a round
 ```
 
 ## Deploy
