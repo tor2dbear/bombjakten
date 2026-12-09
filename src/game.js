@@ -472,6 +472,8 @@
 
     const bodyX = p.x, bodyY = p.y - 64;
     G.items = G.items.filter(it => {
+      // A bomb a barrel already blew loose this frame is scored and gone.
+      if (it.gone) return false;
       const crate = it.type === "crate";
       if (it.flying) {
         it.vy += 900 * dt;
@@ -486,6 +488,7 @@
         it.fuse -= dt;
       }
       if (Math.hypot(it.x - bodyX, it.y - bodyY) < (crate ? 84 : 66)) {
+        it.gone = true;
         if (crate) {
           G.barrels = Math.min(BARRELS, G.barrels + 1);
           G.pops.push({ x: it.x, y: it.y - 60, s: "+1 tunna", size: 40, col: RED, age: 0, life: .9 });
@@ -496,7 +499,7 @@
         if (crate && G.kind === "green") {
           burst(it.x, it.y, false);
           G.items.forEach(o => {
-            if (o !== it && o.type === "bomb" && Math.hypot(o.x - it.x, o.y - it.y) < 340) {
+            if (!o.gone && o.type === "bomb" && Math.hypot(o.x - it.x, o.y - it.y) < 340) {
               gain(1, o.x, o.y);
               o.gone = true;
             }
@@ -690,4 +693,6 @@
   syncUI();
   reset();
   requestAnimationFrame(frame);
+  // A handle for the tests to set up exact situations; absent in the real page.
+  if (window.__bombjaktenTest) window.__bombjaktenTest = { G, update, groundY };
 })();

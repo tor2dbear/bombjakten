@@ -18,8 +18,9 @@ function stubBrowser(): void {
 }
 
 /** Steps the game loop: `seconds` of play at 50 ms a frame, the longest step the game takes. */
+let now = 0;
 function play(seconds: number): void {
-  let now = 1000;
+  // One clock for the whole test: frame timestamps only move forward, as in a browser.
   for (let i = 0; i < seconds * 20; i++) {
     const cb = nextFrame;
     if (!cb) throw new Error("the game stopped asking for frames");
@@ -46,6 +47,8 @@ beforeEach(async () => {
   localStorage.clear();
   document.body.innerHTML = markup;
   stubBrowser();
+  (window as unknown as { __bombjaktenTest?: unknown }).__bombjaktenTest = true;
+  now = 0;
   vi.resetModules();
   // @ts-expect-error -- plain JavaScript without types, imported for its side effect.
   await import("./game.js");
@@ -84,9 +87,31 @@ describe("Bombjakten", () => {
     play(5);
     expect($<HTMLElement>("#end").hidden).toBe(true);
     // A round is 60 seconds; standing still never wins it, so the clock runs out.
-    play(60);
+    play(56);
     expect($<HTMLElement>("#end").hidden).toBe(false);
     expect($("#endTitle").textContent).toBe("PANG! Tiden tog slut.");
     expect($("#endText").textContent).toMatch(/^ADA samlade \d+ av 20 bomber/);
+  });
+
+  describe("a barrel and a bomb caught in the same frame", () => {
+    type Item = { type: string; x: number; y: number; vx: number; vy: number; flying: boolean; fuse: number; fuseMax: number; id: number };
+    type Hook = { G: { score: number; barrels: number; items: Item[]; p: { x: number; y: number } }; update: (dt: number) => void };
+    const hook = (): Hook => (window as unknown as { __bombjaktenTest: Hook }).__bombjaktenTest;
+    const at = (type: string, x: number, y: number, id: number): Item =>
+      ({ type, x, y, vx: 0, vy: 0, flying: false, fuse: 5, fuseMax: 7, id });
+
+    // The green guy is the default; its barrel blows the nearby bombs loose and scores them.
+    for (const order of [["bomb", "crate"], ["crate", "bomb"]]) {
+      it(`counts the bomb once (${order.join(" first, then ")})`, () => {
+        startAs("ada");
+        const { G, update } = hook();
+        const x = G.p.x, y = G.p.y - 64;
+        G.items = order.map((type, i) => at(type, x, y, i));
+        update(0);
+        expect(G.barrels).toBe(1);
+        expect(G.score).toBe(1);
+        expect(G.items).toEqual([]);
+      });
+    }
   });
 });

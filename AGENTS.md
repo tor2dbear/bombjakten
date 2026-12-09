@@ -21,7 +21,9 @@ A pencil-drawn game: catch twenty bombs and three barrels before the fuse runs o
 
 `npm test` (Vitest). `src/game.test.ts` boots the real game in jsdom — with a no-op canvas and the
 few browser APIs jsdom lacks stubbed — drives the menu as a player does, and steps the game loop
-through a whole round to the end screen. It cannot see the drawing; look at the game in a browser
+through a whole round to the end screen. With `window.__bombjaktenTest` set before the game loads,
+the game hands the tests its state and `update`, so a test can stage an exact situation (two
+pickups in one frame); the real page never sets it. It cannot see the drawing; look at the game in a browser
 for that. The merge gate (`.github/workflows/pr-checks.yml`) runs `./scripts/check` —
 the roadmap pucks, the tests and the build — and the shared fleet checks.
 

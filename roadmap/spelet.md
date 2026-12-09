@@ -15,4 +15,6 @@ The game is moved over as it was: markup in `index.html`, styles in `src/styles.
 is self-hosted instead of loaded from Google Fonts, and the page handles the phone's safe areas
 itself (the artifact viewer used to). A test boots the game in jsdom, plays the menu and steps a whole round to the end screen.
 
-Left out: any change to how the game plays.
+One bug fixed on the way, found in review: when the green guy caught a bomb and a BOMB barrel in
+the same frame, the barrel's blast scored that bomb a second time, so a round could be won short
+of 20 bombs. Otherwise the game plays as it did.
