@@ -11,9 +11,11 @@ A pencil-drawn game: catch twenty bombs and three barrels before the fuse runs o
 
 - **It is Pia's drawing.** Positions, strokes and the mirrored digits are traced from the
   drawing on purpose. Don't "fix" them.
-- **No third-party requests.** The font (Patrick Hand, OFL) is bundled through
-  `@fontsource/patrick-hand`; nothing is fetched from another origin, and nothing is sent anywhere.
-  Names and the chosen guy stay in `localStorage` (`bombjakten-2`).
+- **No third-party requests but one.** The font (Patrick Hand, OFL) is bundled through
+  `@fontsource/patrick-hand`; the game fetches nothing from another origin and sends nothing
+  anywhere. Names and the chosen guy stay in `localStorage` (`bombjakten-2`). The one exception is
+  not the game's: Cloudflare's cookieless Web Analytics, on for the whole tor2dbear.com zone,
+  injects its beacon into the page (tor2dbear/shared → rules/cloudflare.md, *Analytics*).
 - **Plain JavaScript for the game.** `src/game.js` is the game as it was written, outside the
   TypeScript check; new modules may be TypeScript.
 
