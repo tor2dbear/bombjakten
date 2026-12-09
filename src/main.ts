@@ -1,16 +1,5 @@
+// The font is self-hosted (OFL) so the game makes no third-party requests.
+import "@fontsource/patrick-hand/400.css";
 import "./styles.css";
-
-/** The one thing this project does. Replace it. */
-export function greet(name: string): string {
-  return `${name} is running.`;
-}
-
-export function mount(root: HTMLElement): void {
-  const p = document.createElement("p");
-  p.className = "placeholder";
-  p.textContent = greet("Bombjakten");
-  root.replaceChildren(p);
-}
-
-const root = document.getElementById("app");
-if (root) mount(root);
+// The game itself: plain JavaScript, kept as it was written in the original artifact.
+import "./game.js";

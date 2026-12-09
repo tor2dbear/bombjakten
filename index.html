@@ -1,31 +1,56 @@
 <!doctype html>
-<html lang="en">
+<html lang="sv">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Bombjakten</title>
-    <meta name="description" content="A pencil-drawn game: catch twenty bombs and three barrels before the fuse runs out." />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%BB%3C/text%3E%3C/svg%3E" />
-    <!-- Styles come in through src/main.ts so Vite bundles them once. -->
+    <meta name="description" content="Ett tecknat spel: samla 20 bomber och 3 BOMB-tunnor innan tiden tar slut." />
+    <meta name="theme-color" content="#a9713a" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%A3%3C/text%3E%3C/svg%3E" />
+    <!-- Styles and the font come in through src/main.ts so Vite bundles them once. -->
   </head>
   <body>
-    <main class="wrap">
-      <header class="masthead">
-        <p class="eyebrow">bombjakten.tor2dbear.com</p>
-        <h1>Bombjakten</h1>
-        <p class="lede">A pencil-drawn game: catch twenty bombs and three barrels before the fuse runs out.</p>
-      </header>
+<div id="fit">
+  <div id="stage">
+    <canvas id="c" width="1920" height="1374" role="img" aria-label="Spelplanen: en gubbe på en kulle som samlar bomber"></canvas>
 
-      <section id="app" aria-label="Bombjakten"></section>
+    <button class="hit cell" style="left:4px;top:2px;width:70px;height:50px"></button>
+    <button class="hit cell" style="left:75px;top:2px;width:72px;height:50px"></button>
+    <button class="hit cell" style="left:4px;top:54px;width:70px;height:38px"></button>
+    <button class="hit cell" style="left:75px;top:54px;width:70px;height:38px"></button>
 
-      <footer class="footer">
-        <nav>
-          <a href="https://tor2dbear.com">Workshop ↗</a>
-          <a href="https://github.com/tor2dbear/bombjakten">Source ↗</a>
-        </nav>
-        <p class="colophon">Torbjörn Hedberg · multidisciplinary designer</p>
-      </footer>
-    </main>
+    <button class="hit guy" data-kind="green" aria-label="Välj grön gubbe, farligast" style="left:6px;top:752px;width:128px;height:130px"></button>
+    <button class="hit guy" data-kind="brown" aria-label="Välj brun gubbe, snällast" style="left:138px;top:760px;width:150px;height:150px"></button>
+
+    <button id="sound" type="button" aria-pressed="true">Ljud: på</button>
+
+    <form class="note" id="menu" autocomplete="off">
+      <h1>BOMBJAKTEN</h1>
+      <label for="name">Vad heter du?
+        <input id="name" maxlength="8" spellcheck="false" autocomplete="off">
+      </label>
+      <p id="hint"></p>
+      <p id="who"></p>
+      <p>Samla 20 bomber och 3 BOMB-tunnor innan tiden tar slut. Pilarna springer, mellanslag hoppar.</p>
+      <div class="row"><button class="big" type="submit">SPELA</button></div>
+    </form>
+
+    <div class="note" id="end" hidden>
+      <h2 id="endTitle"></h2>
+      <p id="endText"></p>
+      <div class="row">
+        <button class="big" id="again" type="button">Spela igen</button>
+        <button class="big quiet" id="toMenu" type="button">Byt spelare</button>
+      </div>
+    </div>
+  </div>
+</div>
+<p id="turn">Vrid telefonen så blir spelet större.</p>
+<div id="pad">
+  <button type="button" data-k="left" aria-label="Spring vänster">◀</button>
+  <button type="button" data-k="right" aria-label="Spring höger">▶</button>
+  <button type="button" data-k="jump">Hoppa</button>
+</div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>
