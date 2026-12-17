@@ -18,7 +18,8 @@ permissions:
 
 concurrency:
   group: pr-checks-${{ github.ref }}
-  cancel-in-progress: true
+  # A newer push replaces a PR's run; on main every run finishes, so a release is never cut off.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # The shared part of the gate (tor2dbear/shared): .shared/ untouched, the changelog in step
@@ -35,3 +36,13 @@ jobs:
           node-version: 22
       - run: npm ci || npm install
       - run: ./scripts/check
+
+  # A merge to main that raises package.json's version is tagged vX.Y.Z and released, with that
+  # version's section of CHANGELOG.md as its notes (.shared/rules/versioning.md). Workers Builds deploys
+  # the same push; the release follows the gate rather than the deploy.
+  release:
+    needs: [fleet, checks]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: tor2dbear/shared/.github/workflows/release.yml@v1
