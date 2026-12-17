@@ -31,9 +31,9 @@ the roadmap pucks, the tests and the build — and the shared fleet checks.
 
 ## Releases
 
-The shared rule (`.shared/rules/versioning.md`). Workers Builds deploys, so there is no deploy job
-for the shared release workflow to follow: after a release PR is merged and live, tag `vX.Y.Z`
-and create the GitHub release by hand.
+The shared rule (`.shared/rules/versioning.md`). A merged release PR is tagged `vX.Y.Z` and released
+by CI: the gate calls the shared release workflow after its checks, on the same push that Workers
+Builds deploys.
 
 ## Security boundaries
 
